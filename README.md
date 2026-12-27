@@ -1,49 +1,56 @@
 # Workspace01 for Firefox
 
-Single-window workspace manager for Firefox. Organize live tabs into named workspaces and switch between them without closing, recreating, or reloading tabs.
+Groups the tabs of one Firefox window into named workspaces. Switching hides one set of tabs and shows another, so nothing is closed or reloaded.
 
-## Interface
+Chrome version: [workspace01-chrome](https://github.com/ntrezowan/workspace01-chrome)
 
-- Native-looking popup using system colors, light and dark.
-- Toolbar icon becomes a two-letter monogram of the current workspace; tooltip shows the full name.
-- Rows show name and tab count. Hover a row for hibernate, rename, and delete.
-- Drag rows to reorder.
-- `+` reveals the create form. `Enter` creates, `Esc` hides it.
-- Arrow keys highlight a workspace, `Enter` switches.
-- Count pill outlined = hibernated.
+## Install
 
-## Behavior
+Install it from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/workspace01/). Needs Firefox 140 or later.
 
-- First workspace adopts the currently visible non-pinned tabs.
-- Later workspaces open one blank tab and do not steal tabs.
-- Switching only hides and shows tabs. Nothing is closed, recreated, discarded, or reloaded.
-- Deleting a workspace closes its tabs.
-- Hibernate unloads a hidden workspace's tabs from memory (`tabs.discard`). They reload on first use after switching back.
-- Reset shows every hidden tab and clears the workspace list. Tabs are kept.
-- Pinned tabs are global. Firefox does not let extensions hide pinned tabs.
-- Each tab's workspace is stored on the tab with `sessions.setTabValue`, so ownership survives restart and session restore.
+To run it from source, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and select `manifest.json`. Firefox removes it when it closes.
 
-## Local testing
+If Firefox asks about hidden tabs, allow it.
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…** and select `manifest.json`.
-3. If Firefox asks to allow hidden tabs, choose **Allow**.
-4. After editing files, click **Reload** on the add-on card.
-5. Background errors: **Inspect** on the add-on card. Popup errors: **Inspect** → the popup document appears in the debugger target list while it is open.
+## Use
 
-Temporary add-ons are removed when Firefox closes. For a persistent local install, load the signed `.xpi` from AMO, or run `web-ext run` from the project folder.
+- Click `+` to create a workspace. The first one takes the tabs already open. Later ones start with a blank tab.
+- Click a workspace to switch, or use the arrow keys and `Enter`.
+- Drag rows to reorder them.
+- Hover over a row to hibernate, rename or delete it.
+- The toolbar icon shows the first two letters of the current workspace.
+
+| Action | What happens to the tabs |
+| ------ | ------------------------ |
+| Switch | Hidden or shown, never closed |
+| Hibernate | Unloaded from memory, and reloaded when opened again |
+| Delete | Closed |
+| Reset all workspaces | Kept and shown again; the workspace list is cleared |
+
+## How it works
+
+Firefox can hide tabs, so inactive workspaces stay in the same window. Each tab stores its workspace id through the sessions API, which lets workspaces survive a restart when Firefox restores the session.
+
+## Notes
+
+- Pinned tabs show in every workspace, because Firefox cannot hide them.
+- It does not run in private windows.
 
 ## Permissions
 
 | Permission | Why |
 | ---------- | --- |
-| `tabs` | Read and manage tabs for workspace assignment and switching. |
-| `tabHide` | Hide and show workspace tabs without closing or recreating them. |
-| `storage` | Store workspace names, order, and active workspace locally. |
-| `sessions` | Store each tab's workspace id on the tab so ownership survives session restore. |
+| `tabs` | Find, create, switch, unload and close tabs |
+| `tabHide` | Hide and show tabs |
+| `storage` | Save workspace names, order and the active workspace |
+| `sessions` | Save the workspace id on each tab |
 
-No data leaves the browser. See [PRIVACY.md](PRIVACY.md).
+It makes no network requests. See [PRIVACY.md](PRIVACY.md).
+
+## Build
+
+`./build.sh` creates `dist/workspace01-firefox-<version>.zip`.
 
 ## License
 
-MIT
+[MIT](LICENSE)
